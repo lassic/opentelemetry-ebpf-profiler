@@ -7,10 +7,10 @@ import (
 	"errors"
 	"unsafe"
 
+	"github.com/parca-dev/usdt"
 	"go.opentelemetry.io/ebpf-profiler/host"
 	"go.opentelemetry.io/ebpf-profiler/libc"
 	"go.opentelemetry.io/ebpf-profiler/libpf"
-	"go.opentelemetry.io/ebpf-profiler/libpf/pfelf"
 	"go.opentelemetry.io/ebpf-profiler/lpm"
 	"go.opentelemetry.io/ebpf-profiler/metrics"
 	"go.opentelemetry.io/ebpf-profiler/process"
@@ -131,7 +131,7 @@ type EbpfHandler interface {
 	//       detach the probes)
 	//    2. Call LinkCloser.Detach() from Instance.Detach() to detach from the specific PID
 	//    3. Call LinkCloser.Unload() from Data.Unload() to fully clean up the eBPF program
-	AttachUSDTProbes(pid libpf.PID, path, multiProgName string, probes []pfelf.USDTProbe,
+	AttachUSDTProbes(pid libpf.PID, path, multiProgName string, probes []usdt.Probe,
 		cookies []uint64, singleProgNames []string) (LinkCloser, error)
 
 	// AttachUprobe attaches an eBPF uprobe to a function at a specific offset in a binary

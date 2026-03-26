@@ -10,10 +10,10 @@ import (
 	"unique"
 	"unsafe"
 
+	"github.com/parca-dev/usdt"
 	log "github.com/sirupsen/logrus"
 	"go.opentelemetry.io/ebpf-profiler/interpreter"
 	"go.opentelemetry.io/ebpf-profiler/libpf"
-	"go.opentelemetry.io/ebpf-profiler/libpf/pfelf"
 	"go.opentelemetry.io/ebpf-profiler/metrics"
 	"go.opentelemetry.io/ebpf-profiler/remotememory"
 	"go.opentelemetry.io/ebpf-profiler/reporter/samples"
@@ -85,8 +85,8 @@ type linkEntry struct {
 
 type data struct {
 	path           string
-	probes         []pfelf.USDTProbe
-	kernelFallback *pfelf.USDTProbe // kernel_executed probe, kept as fallback if activity_batch fails
+	probes         []usdt.Probe
+	kernelFallback *usdt.Probe // kernel_executed probe, kept as fallback if activity_batch fails
 
 	links map[util.OnDiskFileIdentifier]*linkEntry // uprobe attachments keyed by inode
 }
@@ -122,7 +122,7 @@ func Loader(ebpf interpreter.EbpfHandler, info *interpreter.LoaderInfo) (interpr
 		return nil, err
 	}
 	if len(probes) > 0 {
-		var parcagpuProbes []pfelf.USDTProbe
+		var parcagpuProbes []usdt.Probe
 		for _, probe := range probes {
 			if probe.Provider == "parcagpu" {
 				parcagpuProbes = append(parcagpuProbes, probe)
@@ -134,9 +134,9 @@ func Loader(ebpf interpreter.EbpfHandler, info *interpreter.LoaderInfo) (interpr
 
 		// Filter to only the probes we need.
 		// Always require cuda_correlation. Prefer activity_batch over kernel_executed.
-		var correlationProbe *pfelf.USDTProbe
-		var kernelProbe *pfelf.USDTProbe
-		var batchProbe *pfelf.USDTProbe
+		var correlationProbe *usdt.Probe
+		var kernelProbe *usdt.Probe
+		var batchProbe *usdt.Probe
 		for i := range parcagpuProbes {
 			switch parcagpuProbes[i].Name {
 			case "cuda_correlation":
@@ -152,7 +152,7 @@ func Loader(ebpf interpreter.EbpfHandler, info *interpreter.LoaderInfo) (interpr
 			return nil, nil
 		}
 
-		var requiredProbes []pfelf.USDTProbe
+		var requiredProbes []usdt.Probe
 		requiredProbes = append(requiredProbes, *correlationProbe)
 		if batchProbe != nil {
 			requiredProbes = append(requiredProbes, *batchProbe)

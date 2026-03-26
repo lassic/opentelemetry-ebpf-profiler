@@ -15,6 +15,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	cebpf "github.com/cilium/ebpf"
+	"github.com/parca-dev/usdt"
 	"go.opentelemetry.io/ebpf-profiler/interpreter"
 	"go.opentelemetry.io/ebpf-profiler/libpf"
 	"go.opentelemetry.io/ebpf-profiler/libpf/pfelf"
@@ -39,8 +40,8 @@ func (mockReporter) ExecutableKnown(_ libpf.FileID) bool { return true }
 type testSetup struct {
 	t           *testing.T
 	testBinary  string
-	testProbes  map[string]pfelf.USDTProbe
-	probeList   []pfelf.USDTProbe
+	testProbes  map[string]usdt.Probe
+	probeList   []usdt.Probe
 	tracer      *tracer.Tracer
 	ebpfHandler interpreter.EbpfHandler
 	resultsMap  *cebpf.Map
@@ -86,7 +87,7 @@ func setupTest(t *testing.T) *testSetup {
 	}
 
 	// Filter for testprov probes
-	testProbes := make(map[string]pfelf.USDTProbe)
+	testProbes := make(map[string]usdt.Probe)
 	for _, probe := range allProbes {
 		if probe.Provider == "testprov" {
 			testProbes[probe.Name] = probe
@@ -100,7 +101,7 @@ func setupTest(t *testing.T) *testSetup {
 	}
 
 	// Build list of probes in order
-	probeList := []pfelf.USDTProbe{
+	probeList := []usdt.Probe{
 		testProbes["simple_probe"],
 		testProbes["memory_probe"],
 		testProbes["const_probe"],
